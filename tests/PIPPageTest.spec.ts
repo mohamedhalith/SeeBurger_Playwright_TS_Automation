@@ -1,4 +1,13 @@
-import { test, expect } from '@playwright/test';
+import { test as base, expect } from '@playwright/test';
+import { loginAndSaveStorageState } from './auth.setup';
+
+// Ensure login and storage state before all tests
+const test = base.extend({
+  storageState: async ({}, use) => {
+    await loginAndSaveStorageState();
+    await use('playwright/.auth/user.json');
+  },
+});
 import { PageManager } from '../pages/PageManager';
 import { credentials, employeeTestData } from '../config/config';
 
@@ -7,22 +16,7 @@ function generateRandom5DigitNumber(): string {
   return Math.floor(10000 + Math.random() * 90000).toString();
 }
 
-// Helper function to perform login (only when not using auth state)
-async function loginIfNeeded(pageManager: PageManager, page: any, username: string, password: string): Promise<void> {
-  // Check if we're already on dashboard (authenticated via storageState)
-  const currentURL = page.url();
-  const isOnDashboard = currentURL.includes('/dashboard') || currentURL.includes('/index');
 
-  if (!isOnDashboard) {
-    // Navigate to login page and verify we're on the correct page
-    await pageManager.loginPage.navigateToLoginPage('/web/index.php/auth/login');
-    await expect(page).toHaveURL(/.*\/login/);
-
-    // Perform login with credentials from config
-    await pageManager.loginPage.login(username, password);
-    await pageManager.loginPage.assertLoginSuccessful();
-  }
-}
 
 // Test data for employee creation is now imported from config file
 
@@ -35,15 +29,28 @@ test.describe('PIM Employee Management', { tag: ['@pim', '@employee'] }, () => {
     await pageManager.initialize();
     const employeeId = generateRandom5DigitNumber();
 
-    // Perform login only if not already authenticated
-    await loginIfNeeded(pageManager, page, credentials.username, credentials.password);
 
-    // Take screenshot after login
-    await page.screenshot({ path: `test-results/screenshot-login-${employeeData.firstName}.png` });
+
+    // No login needed, authentication handled by storageState
+
+
+    // Always navigate to Employee List after using storageState
+    await page.goto('/web/index.php/pim/viewEmployeeList');
+    // Wait for the PIM link in the sidebar to be visible
+    await expect(page.getByRole('link', { name: 'PIM' })).toBeVisible();
+    // Click the PIM link to ensure you are in the correct module
+    await page.getByRole('link', { name: 'PIM' }).click();
+    // Now assert for a heading that actually exists (adjust as needed)
+    // Assert for the unique heading 'Employee Information' after navigation
+    await expect(page.getByRole('heading', { name: 'Employee Information' })).toBeVisible();
+
+    // // Take screenshot after login
+    // await page.screenshot({ path: `test-results/screenshot-login-${employeeData.firstName}.png` });
+
 
     // Navigate to PIM
     await pageManager.pipPage.navigateToPIM();
-    await expect(page.getByRole('heading', { name: 'PIM' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Employee Information' })).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: 'Add Employee' })).toBeVisible();
 
     // Open Add Employee form
@@ -87,15 +94,25 @@ employeeTestData.forEach((employeeData) => {
     await pageManager.initialize();
     const employeeId = generateRandom5DigitNumber();
 
-    // Perform login only if not already authenticated
-    await loginIfNeeded(pageManager, page, credentials.username, credentials.password);
+
+    // No login needed, authentication handled by storageState
 
     // Take screenshot after login
     await page.screenshot({ path: `test-results/screenshot-login-deletion-${employeeData.firstName}.png` });
 
+
+    // Always navigate to Employee List after using storageState
+    await page.goto('/web/index.php/pim/viewEmployeeList');
+    // Wait for the PIM link in the sidebar to be visible
+    await expect(page.getByRole('link', { name: 'PIM' })).toBeVisible();
+    // Click the PIM link to ensure you are in the correct module
+    await page.getByRole('link', { name: 'PIM' }).click();
+    // Now assert for a heading that actually exists (adjust as needed)
+    await expect(page.getByRole('heading', { name: 'Employee Information' })).toBeVisible();
+
     // Navigate to PIM and add employee
     await pageManager.pipPage.navigateToPIM();
-    await expect(page.getByRole('heading', { name: 'PIM' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Employee Information' })).toBeVisible();
     await pageManager.pipPage.openAddEmployee();
     await expect(page.getByRole('heading', { name: 'Add Employee' })).toBeVisible();
     await pageManager.pipPage.fillEmployeeDetails(employeeId, employeeData.title, employeeData.firstName, employeeData.lastName);

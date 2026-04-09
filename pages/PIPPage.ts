@@ -4,7 +4,7 @@ import { BasePage } from './BasePage';
 export class PIPPage extends BasePage {
   // XPath and selector constants
   private readonly PIM_LINK = 'PIM';
-  private readonly PIM_HEADING = 'PIM';
+  private readonly PIM_HEADING = 'Employee Information';
   private readonly ADD_EMPLOYEE_LINK = 'Add Employee';
   private readonly ADD_EMPLOYEE_HEADING = 'Add Employee';
   private readonly SAVE_BUTTON = 'Save';

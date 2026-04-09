@@ -23,8 +23,6 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   /* Global test timeout */
   timeout: 60000,
-  /* Global setup for authentication */
-  globalSetup: require.resolve('./tests/auth.setup.ts'),
   /* Expect timeout */
   expect: {
     timeout: 10000,
@@ -35,6 +33,8 @@ export default defineConfig({
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
     baseURL: 'https://opensource-demo.orangehrmlive.com',
+  /* Global setup for authentication */
+  globalSetup: './tests/auth.setup.ts',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     trace: 'on-first-retry',
@@ -48,6 +48,7 @@ export default defineConfig({
     navigationTimeout: 30000,
     /* Run in headless mode in CI, visible mode locally */
     headless: !!process.env.CI,
+
   },
 
   /* Configure projects for major browsers */
@@ -63,6 +64,7 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         storageState: 'playwright/.auth/user.json',
       },
+      
       testMatch: '**/PIPPageTest.spec.ts',
     },
 

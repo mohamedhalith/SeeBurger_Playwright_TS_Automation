@@ -19,6 +19,8 @@ test('test login functionality with valid credentials', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'PIM' })).toBeVisible();
   await expect(page).toHaveURL(/.*\/dashboard/);
+   // 3. Save the storage state to a file
+  await page.context().storageState({ path: 'auth.json' });
 });
 
 
